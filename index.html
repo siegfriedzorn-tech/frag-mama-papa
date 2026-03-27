@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Frag Mama &amp; Papa! ⭐</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Frag uns!">
+<meta name="theme-color" content="#6C3FC5">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --cream:#FFF8EE;--orange:#FF8C42;--orange-light:#FFBB87;
+  --purple:#6C3FC5;--purple-light:#A67CF5;--purple-dark:#2D1B69;
+  --yellow:#FFD166;--green:#06D6A0;--pink:#FF6B9D;
+  --text:#3D2B1F;--radius:24px;
+  --shadow:0 8px 32px rgba(108,63,197,0.18);
+}
+html,body{width:100%;height:100%;overflow:hidden;
+  font-family:'Nunito',sans-serif;background:var(--cream);color:var(--text)}
+
+/* BACKGROUND */
+.stars-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;animation:floatStar linear infinite;opacity:0.4}
+@keyframes floatStar{
+  0%{transform:translateY(105vh) rotate(0deg);opacity:0}
+  10%{opacity:0.5}90%{opacity:0.3}
+  100%{transform:translateY(-10vh) rotate(360deg);opacity:0}
+}
+
+/* SCREENS */
+.screen{position:fixed;inset:0;z-index:1;display:none;flex-direction:column;
+  align-items:center;justify-content:center;padding:24px;overflow-y:auto}
+.screen.active{display:flex;animation:fadeIn 0.35s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes fadeIn{from{opacity:0;transform:scale(0.94)}to{opacity:1;transform:scale(1)}}
+
+.screen-title{font-family:'Fredoka One',cursive;font-size:clamp(2rem,5.5vw,3.2rem);
+  color:var(--purple);text-align:center;margin-bottom:8px;
+  text-shadow:3px 3px 0 rgba(166,124,245,0.3)}
+.screen-subtitle{font-size:clamp(1rem,3vw,1.25rem);color:var(--orange);
+  font-weight:800;text-align:center;margin-bottom:40px}
+
+/* PROFILE CARDS */
+.profile-grid{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.profile-card{background:white;border-radius:28px;padding:32px 28px;
+  box-shadow:var(--shadow),0 0 0 3px var(--purple-light);
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px;
+  transition:transform 0.2s,box-shadow 0.2s;min-width:150px;user-select:none}
+.profile-card:hover,.profile-card:active{
+  transform:scale(1.07) translateY(-5px);
+  box-shadow:0 20px 48px rgba(108,63,197,0.28),0 0 0 4px var(--purple)}
+.profile-emoji{font-size:4.5rem;line-height:1;transition:transform 0.2s}
+.profile-card:hover .profile-emoji{transform:rotate(-8deg) scale(1.1)}
+.profile-name{font-family:'Fredoka One',cursive;font-size:1.7rem;color:var(--purple)}
+.profile-age{background:var(--yellow);border-radius:100px;padding:4px 16px;
+  font-size:0.9rem;font-weight:800;color:var(--purple-dark)}
+
+/* PARENT SELECTION */
+.parent-grid{display:flex;gap:40px;flex-wrap:wrap;justify-content:center}
+.parent-card{display:flex;flex-direction:column;align-items:center;gap:16px;
+  cursor:pointer;transition:transform 0.2s}
+.parent-card:hover,.parent-card:active{transform:scale(1.06)}
+.parent-photo-ring{border-radius:50%;padding:5px;
+  background:linear-gradient(135deg,var(--orange),var(--purple));
+  box-shadow:0 8px 32px rgba(108,63,197,0.3);animation:ringPulse 2.5s ease-in-out infinite}
+@keyframes ringPulse{
+  0%,100%{box-shadow:0 8px 32px rgba(108,63,197,0.3)}
+  50%{box-shadow:0 8px 52px rgba(108,63,197,0.6),0 0 0 10px rgba(108,63,197,0.08)}}
+.parent-photo-inner{border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--orange-light),var(--purple-light));
+  display:flex;align-items:center;justify-content:center}
+.parent-photo-inner img{width:100%;height:100%;object-fit:cover}
+.parent-photo-inner .placeholder-emoji{font-size:5rem}
+
+/* CHAT SCREEN */
+#screen-chat{background:linear-gradient(180deg,#EDE0FF 0%,#FFF8EE 100%);
+  justify-content:space-between;padding:0}
+.chat-header{width:100%;padding:16px 20px 12px;
+  display:flex;align-items:center;gap:12px;flex-shrink:0}
+.btn-back{background:white;border:none;border-radius:50%;
+  width:46px;height:46px;font-size:1.3rem;cursor:pointer;
+  box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;
+  transition:transform 0.12s;font-family:'Nunito',sans-serif;font-weight:800;color:var(--purple)}
+.btn-back:active{transform:scale(0.9)}
+.chat-who{font-family:'Fredoka One',cursive;font-size:1.3rem;color:var(--purple)}
+
+.chat-center{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:18px;padding:0 20px;width:100%}
+
+.chat-avatar-wrap{position:relative;flex-shrink:0}
+.chat-avatar-ring{border-radius:50%;padding:5px;
+  background:linear-gradient(135deg,var(--orange),var(--purple));
+  box-shadow:0 12px 48px rgba(108,63,197,0.25)}
+.chat-avatar-inner{border-radius:50%;overflow:hidden;
+  background:linear-gradient(135deg,var(--orange-light),var(--purple-light));
+  display:flex;align-items:center;justify-content:center}
+.chat-avatar-inner img,.chat-avatar-inner video{width:100%;height:100%;object-fit:cover}
+.chat-placeholder-emoji{font-size:6rem}
+
+.speaking-rings{position:absolute;inset:-10px;border-radius:50%;pointer-events:none}
+.speaking-ring-wave{position:absolute;inset:0;border-radius:50%;
+  border:3px solid var(--purple);opacity:0}
+.is-speaking .speaking-ring-wave:nth-child(1){animation:ripple 1.5s ease-out infinite}
+.is-speaking .speaking-ring-wave:nth-child(2){animation:ripple 1.5s ease-out 0.5s infinite}
+.is-speaking .speaking-ring-wave:nth-child(3){animation:ripple 1.5s ease-out 1s infinite}
+@keyframes ripple{0%{transform:scale(1);opacity:0.7}100%{transform:scale(1.6);opacity:0}}
+
+/* GLOW RING when speaking */
+.chat-avatar-ring{transition:box-shadow 0.4s}
+.is-speaking-wrap .chat-avatar-ring{
+  box-shadow:0 0 0 6px rgba(108,63,197,0.25),0 0 40px 12px rgba(255,140,66,0.4),0 12px 48px rgba(108,63,197,0.25);
+  animation:avatarGlow 0.8s ease-in-out infinite alternate}
+@keyframes avatarGlow{
+  0%{box-shadow:0 0 0 6px rgba(108,63,197,0.25),0 0 40px 12px rgba(255,140,66,0.35),0 12px 48px rgba(108,63,197,0.25)}
+  100%{box-shadow:0 0 0 10px rgba(108,63,197,0.15),0 0 60px 20px rgba(255,107,157,0.5),0 12px 48px rgba(108,63,197,0.4)}}
+
+/* BOUNCE when speaking */
+.is-speaking-wrap{animation:avatarBounce 0.5s ease-in-out infinite alternate}
+@keyframes avatarBounce{0%{transform:scale(1) translateY(0)}100%{transform:scale(1.03) translateY(-4px)}}
+
+/* SOUNDBARS */
+.soundbars{display:flex;align-items:flex-end;gap:5px;height:36px;
+  justify-content:center;opacity:0;transition:opacity 0.3s}
+.soundbars.active{opacity:1}
+.soundbar{width:6px;border-radius:3px;background:linear-gradient(180deg,var(--pink),var(--purple));
+  animation:none;min-height:4px}
+.soundbars.active .soundbar:nth-child(1){animation:bar 0.6s ease-in-out infinite alternate;animation-delay:0s}
+.soundbars.active .soundbar:nth-child(2){animation:bar 0.6s ease-in-out infinite alternate;animation-delay:0.1s}
+.soundbars.active .soundbar:nth-child(3){animation:bar 0.6s ease-in-out infinite alternate;animation-delay:0.05s}
+.soundbars.active .soundbar:nth-child(4){animation:bar 0.6s ease-in-out infinite alternate;animation-delay:0.15s}
+.soundbars.active .soundbar:nth-child(5){animation:bar 0.6s ease-in-out infinite alternate;animation-delay:0.08s}
+.soundbars.active .soundbar:nth-child(6){animation:bar 0.6s ease-in-out infinite alternate;animation-delay:0.12s}
+.soundbars.active .soundbar:nth-child(7){animation:bar 0.6s ease-in-out infinite alternate;animation-delay:0.03s}
+@keyframes bar{0%{height:4px}100%{height:32px}}
+
+.status-text{font-family:'Fredoka One',cursive;font-size:1.25rem;
+  color:var(--purple);text-align:center;min-height:2rem}
+
+.transcript-bubble{background:white;border-radius:22px;padding:16px 22px;
+  max-width:min(440px,92vw);font-size:1.05rem;font-weight:700;color:var(--text);
+  box-shadow:var(--shadow);text-align:center;min-height:56px;
+  display:flex;align-items:center;justify-content:center;line-height:1.5}
+
+.chat-bottom{width:100%;padding:20px 20px 44px;
+  display:flex;flex-direction:column;align-items:center;gap:14px;flex-shrink:0}
+.btn-mic{width:88px;height:88px;border-radius:50%;border:none;
+  background:linear-gradient(135deg,var(--orange),var(--pink));
+  color:white;font-size:2.4rem;cursor:pointer;
+  box-shadow:0 8px 28px rgba(255,107,157,0.45);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform 0.15s,box-shadow 0.15s}
+.btn-mic:active{transform:scale(0.9)}
+.btn-mic.recording{background:linear-gradient(135deg,#ff4040,#cc0000);
+  animation:micPulse 1s ease-in-out infinite}
+@keyframes micPulse{
+  0%,100%{box-shadow:0 8px 28px rgba(255,64,64,0.45);transform:scale(1)}
+  50%{box-shadow:0 8px 52px rgba(255,64,64,0.75);transform:scale(1.06)}}
+.btn-mic:disabled{opacity:0.35;cursor:not-allowed;animation:none}
+.mic-hint{font-size:0.95rem;color:var(--purple);font-weight:700}
+
+/* PIN SCREEN */
+#screen-pin{background:linear-gradient(135deg,var(--purple),var(--purple-dark))}
+#screen-pin .screen-title{color:white;text-shadow:2px 2px 0 rgba(0,0,0,0.2)}
+.pin-subtitle{color:rgba(255,255,255,0.75);font-size:1.05rem;font-weight:700;
+  margin-bottom:28px;text-align:center}
+.pin-dots{display:flex;gap:18px;margin-bottom:36px}
+.pin-dot{width:22px;height:22px;border-radius:50%;
+  background:rgba(255,255,255,0.25);transition:background 0.15s,transform 0.15s}
+.pin-dot.filled{background:white;transform:scale(1.15)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:300px;width:100%}
+.pin-key{background:rgba(255,255,255,0.13);border:2px solid rgba(255,255,255,0.25);
+  border-radius:18px;padding:20px 10px;font-family:'Fredoka One',cursive;
+  font-size:1.9rem;color:white;cursor:pointer;text-align:center;
+  transition:background 0.1s,transform 0.1s;user-select:none}
+.pin-key:active{background:rgba(255,255,255,0.28);transform:scale(0.91)}
+.pin-key.fn{font-size:1.2rem}
+.pin-error{color:#FFB3B3;font-weight:800;margin-top:18px;min-height:28px;text-align:center;font-size:1rem}
+
+/* SETTINGS */
+#screen-settings{justify-content:flex-start;overflow-y:auto;padding:0;
+  background:#F4EEFF}
+.settings-header{width:100%;background:linear-gradient(135deg,var(--purple),var(--purple-dark));
+  padding:20px 24px;display:flex;align-items:center;gap:16px;color:white;flex-shrink:0}
+.settings-title{font-family:'Fredoka One',cursive;font-size:1.5rem}
+.settings-body{width:100%;padding:24px;display:flex;flex-direction:column;gap:22px;
+  max-width:640px;margin:0 auto}
+.settings-section{background:white;border-radius:var(--radius);padding:22px;
+  display:flex;flex-direction:column;gap:16px;box-shadow:0 2px 12px rgba(108,63,197,0.08)}
+.settings-section h3{font-family:'Fredoka One',cursive;font-size:1.2rem;
+  color:var(--purple);display:flex;align-items:center;gap:8px}
+.field-group{display:flex;flex-direction:column;gap:7px}
+.field-label{font-size:0.8rem;font-weight:800;color:#888;text-transform:uppercase;letter-spacing:0.06em}
+.field-input{padding:13px 16px;border:2px solid #E2D4FF;border-radius:13px;
+  font-family:'Nunito',sans-serif;font-size:1rem;color:var(--text);
+  background:#FAFAFA;transition:border-color 0.2s,box-shadow 0.2s}
+.field-input:focus{outline:none;border-color:var(--purple);
+  box-shadow:0 0 0 3px rgba(108,63,197,0.12)}
+.field-row{display:flex;gap:12px}
+.field-row .field-group{flex:1}
+.hint-box{background:#FFF9E6;border-radius:12px;padding:14px;font-size:0.85rem;
+  color:#7A6030;line-height:1.7;border-left:3px solid var(--yellow)}
+.hint-box a{color:var(--purple);font-weight:700}
+
+.photo-upload-area{border:2px dashed #C8AAFF;border-radius:16px;padding:18px;
+  display:flex;align-items:center;gap:16px;cursor:pointer;
+  transition:background 0.2s,border-color 0.2s;background:white}
+.photo-upload-area:hover{background:#F8F0FF;border-color:var(--purple)}
+.photo-preview{width:72px;height:72px;border-radius:50%;object-fit:cover;
+  border:3px solid var(--purple-light);display:none;flex-shrink:0}
+.photo-upload-icon{font-size:3rem;flex-shrink:0}
+.photo-upload-text{font-size:0.88rem;color:#999;font-weight:600;margin-top:2px}
+.photo-upload-label{font-weight:800;color:var(--purple);font-size:0.95rem}
+.did-status{font-size:0.82rem;padding:4px 2px;min-height:20px;
+  font-weight:700;color:#888}
+
+.btn-primary{background:linear-gradient(135deg,var(--purple),var(--purple-dark));
+  color:white;border:none;border-radius:16px;padding:16px 28px;
+  font-family:'Nunito',sans-serif;font-size:1.05rem;font-weight:800;
+  cursor:pointer;transition:transform 0.15s,opacity 0.15s;width:100%}
+.btn-primary:hover{opacity:0.93}
+.btn-primary:active{transform:scale(0.97)}
+
+/* LOADING */
+#loading-overlay{position:fixed;inset:0;z-index:200;
+  background:rgba(45,27,105,0.88);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+  backdrop-filter:blur(4px)}
+#loading-overlay.active{display:flex;animation:fadeIn 0.25s ease}
+.loading-spinner{width:64px;height:64px;border-radius:50%;
+  border:5px solid rgba(255,255,255,0.2);border-top-color:white;
+  animation:spin 0.85s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-family:'Fredoka One',cursive;font-size:1.5rem;
+  color:white;text-align:center;max-width:320px;line-height:1.4}
+.loading-steps{display:flex;flex-direction:column;gap:10px;margin-top:8px;width:280px}
+.loading-step{display:flex;align-items:center;gap:10px;
+  font-size:0.9rem;color:rgba(255,255,255,0.6);font-weight:700;
+  transition:color 0.3s}
+.loading-step.active{color:white}
+.loading-step .step-icon{font-size:1.2rem;min-width:24px}
+
+/* GEAR BUTTON */
+.settings-gear{position:fixed;bottom:22px;right:22px;
+  width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,0.7);
+  border:2px solid rgba(108,63,197,0.2);font-size:1.25rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  z-index:50;box-shadow:var(--shadow);backdrop-filter:blur(10px);
+  transition:transform 0.2s,background 0.2s}
+.settings-gear:hover{transform:rotate(30deg);background:white}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(10px);
+  background:var(--purple-dark);color:white;padding:12px 26px;
+  border-radius:100px;font-weight:800;font-size:0.9rem;
+  z-index:300;opacity:0;pointer-events:none;transition:opacity 0.3s,transform 0.3s;
+  white-space:nowrap;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.error{background:#C0392B}
+.toast.ok{background:#0A7C5C}
+
+/* FALLBACK MODE BADGE */
+.fallback-badge{position:absolute;bottom:-8px;right:-8px;
+  background:var(--yellow);border-radius:100px;padding:3px 10px;
+  font-size:0.72rem;font-weight:800;color:var(--purple-dark);
+  white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+
+@media(max-width:480px){
+  .parent-grid{gap:24px}
+  .parent-photo-ring{width:min(160px,40vw)!important;height:min(160px,40vw)!important}
+  .parent-photo-inner{width:100%!important;height:100%!important}
+  .placeholder-emoji{font-size:3.5rem!important}
+  .chat-avatar-inner{width:min(240px,72vw)!important;height:min(240px,72vw)!important}
+}
+</style>
+</head>
+<body>
+
+<!-- FLOATING STARS -->
+<div class="stars-bg" id="starsBg"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text" id="loadingText">Einen Moment...</div>
+  <div class="loading-steps" id="loadingSteps">
+    <div class="loading-step" id="step1"><span class="step-icon">🤔</span> Antwort denken</div>
+    <div class="loading-step" id="step2"><span class="step-icon">🎵</span> Stimme vorbereiten</div>
+    <div class="loading-step" id="step3"><span class="step-icon">🎬</span> Bild animieren</div>
+    <div class="loading-step" id="step4"><span class="step-icon">✨</span> Fast fertig!</div>
+  </div>
+</div>
+
+<!-- GEAR BUTTON -->
+<button class="settings-gear" id="settingsGear" onclick="openSettings()" title="Einstellungen">⚙️</button>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  SCREEN 1: PROFIL                                           -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="screen active" id="screen-profile">
+  <div class="screen-title">Wen fragen wir heute? 🌟</div>
+  <div class="screen-subtitle">Tippe auf deinen Namen!</div>
+  <div class="profile-grid" id="profileGrid"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  SCREEN 2: ELTERNTEIL WÄHLEN                               -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-parent">
+  <div class="screen-title">Wen möchtest du fragen?</div>
+  <div class="screen-subtitle" id="parentSubtitle">Tippe auf das Foto!</div>
+  <div class="parent-grid">
+
+    <div class="parent-card" id="papaCard" onclick="selectParent('papa')">
+      <div class="parent-photo-ring" style="width:190px;height:190px;">
+        <div class="parent-photo-inner" style="width:100%;height:100%;" id="papaPhotoDisplay">
+          <span class="placeholder-emoji" style="font-size:5rem;">👨</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="parent-card" id="mamaCard" onclick="selectParent('mama')">
+      <div class="parent-photo-ring" style="width:190px;height:190px;">
+        <div class="parent-photo-inner" style="width:100%;height:100%;" id="mamaPhotoDisplay">
+          <span class="placeholder-emoji" style="font-size:5rem;">👩</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <button class="btn-back" onclick="showScreen('screen-profile')"
+    style="margin-top:48px;width:auto;padding:13px 28px;border-radius:100px;
+           font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;
+           color:var(--purple);">← Zurück</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  SCREEN 3: CHAT                                             -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-chat">
+  <div class="chat-header">
+    <button class="btn-back" onclick="goBackFromChat()">←</button>
+    <div class="chat-who" id="chatWho">Frag Papa! 💬</div>
+  </div>
+
+  <div class="chat-center">
+    <div class="chat-avatar-wrap" id="chatAvatarWrap">
+      <div class="chat-avatar-ring">
+        <div class="chat-avatar-inner" id="chatAvatarInner"
+             style="width:min(290px,78vw);height:min(290px,78vw);">
+          <span class="chat-placeholder-emoji" id="chatPlaceholder">👨</span>
+          <img id="chatPhotoImg" style="display:none;width:100%;height:100%;object-fit:cover;" alt="">
+        </div>
+      </div>
+      <div class="speaking-rings" id="speakingRings">
+        <div class="speaking-ring-wave"></div>
+        <div class="speaking-ring-wave"></div>
+        <div class="speaking-ring-wave"></div>
+      </div>
+      <div class="fallback-badge" id="fallbackBadge" style="display:none;">🔈 Stimme</div>
+    </div>
+
+    <div class="soundbars" id="soundbars">
+      <div class="soundbar"></div><div class="soundbar"></div><div class="soundbar"></div>
+      <div class="soundbar"></div><div class="soundbar"></div><div class="soundbar"></div>
+      <div class="soundbar"></div>
+    </div>
+
+    <div class="status-text" id="statusText">Drücke den Knopf und stell deine Frage! 🎙️</div>
+    <div class="transcript-bubble" id="transcriptBubble">Was möchtest du wissen? ✨</div>
+  </div>
+
+  <div class="chat-bottom">
+    <button class="btn-mic" id="btnMic" onclick="handleMicClick()">🎙️</button>
+    <div class="mic-hint" id="micHint">Tippe zum Sprechen</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  SCREEN 4: PIN                                              -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-pin">
+  <div class="screen-title">🔐 Elternbereich</div>
+  <div class="pin-subtitle">Bitte PIN eingeben</div>
+  <div class="pin-dots" id="pinDots">
+    <div class="pin-dot"></div><div class="pin-dot"></div>
+    <div class="pin-dot"></div><div class="pin-dot"></div>
+  </div>
+  <div class="pin-pad">
+    <div class="pin-key" onclick="pinKey('1')">1</div>
+    <div class="pin-key" onclick="pinKey('2')">2</div>
+    <div class="pin-key" onclick="pinKey('3')">3</div>
+    <div class="pin-key" onclick="pinKey('4')">4</div>
+    <div class="pin-key" onclick="pinKey('5')">5</div>
+    <div class="pin-key" onclick="pinKey('6')">6</div>
+    <div class="pin-key" onclick="pinKey('7')">7</div>
+    <div class="pin-key" onclick="pinKey('8')">8</div>
+    <div class="pin-key" onclick="pinKey('9')">9</div>
+    <div class="pin-key fn" onclick="pinDelete()">⌫</div>
+    <div class="pin-key" onclick="pinKey('0')">0</div>
+    <div class="pin-key fn" onclick="pinCancel()" style="font-size:1rem;">✕</div>
+  </div>
+  <div class="pin-error" id="pinError"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  SCREEN 5: EINSTELLUNGEN                                    -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-settings">
+  <div class="settings-header">
+    <button class="btn-back" onclick="showScreen('screen-profile')"
+            style="background:rgba(255,255,255,0.15);color:white;">←</button>
+    <div class="settings-title">⚙️ Einstellungen</div>
+  </div>
+  <div class="settings-body">
+
+    <!-- KINDER -->
+    <div class="settings-section">
+      <h3>👦👧 Kinder</h3>
+      <div class="field-row">
+        <div class="field-group" style="flex:2">
+          <div class="field-label">Name Kind 1</div>
+          <input class="field-input" id="child1Name" placeholder="z.B. Luca">
+        </div>
+        <div class="field-group" style="flex:1">
+          <div class="field-label">Alter</div>
+          <input class="field-input" id="child1Age" type="number" min="1" max="18" placeholder="5">
+        </div>
+        <div class="field-group" style="flex:1;max-width:80px">
+          <div class="field-label">Emoji</div>
+          <input class="field-input" id="child1Emoji" placeholder="🦁"
+                 style="text-align:center;font-size:1.4rem;padding:10px 6px">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group" style="flex:2">
+          <div class="field-label">Name Kind 2</div>
+          <input class="field-input" id="child2Name" placeholder="z.B. Noah">
+        </div>
+        <div class="field-group" style="flex:1">
+          <div class="field-label">Alter</div>
+          <input class="field-input" id="child2Age" type="number" min="1" max="18" placeholder="9">
+        </div>
+        <div class="field-group" style="flex:1;max-width:80px">
+          <div class="field-label">Emoji</div>
+          <input class="field-input" id="child2Emoji" placeholder="🐉"
+                 style="text-align:center;font-size:1.4rem;padding:10px 6px">
+        </div>
+      </div>
+    </div>
+
+    <!-- PAPA -->
+    <div class="settings-section">
+      <h3>👨 Papa – Foto &amp; Stimme</h3>
+      <div class="field-group">
+        <div class="field-label">Vorschau-Foto (lokal)</div>
+        <div class="photo-upload-area" onclick="document.getElementById('papaFileInput').click()">
+          <img class="photo-preview" id="papaPreview">
+          <span class="photo-upload-icon" id="papaIcon">📷</span>
+          <div>
+            <div class="photo-upload-label">Foto von Papa auswählen</div>
+            <div class="photo-upload-text">Nur für die Vorschau in der App</div>
+          </div>
+        </div>
+        <input type="file" id="papaFileInput" accept="image/*" style="display:none"
+               onchange="handlePhotoUpload('papa',this)">
+      </div>
+      <div class="field-group">
+        <div class="field-label">D-ID Bild-URL (Papa)</div>
+        <input class="field-input" id="papaDIDImageUrl"
+               placeholder="https://d-id-talks-prod.s3.amazonaws.com/..." autocomplete="off" spellcheck="false">
+        <div class="hint-box" style="margin-top:8px;font-size:0.8rem">
+          📋 <strong>So bekommst du die URL:</strong><br>
+          1. Gehe zu <a href="https://studio.d-id.com" target="_blank">studio.d-id.com</a> → „Avatars"<br>
+          2. Klicke auf dein Foto → oben rechts auf die <strong>3 Punkte „..."</strong><br>
+          3. Wähle <strong>„Copy image URL"</strong> oder rechtsklick → „Bild-URL kopieren"<br>
+          4. Hier einfügen
+        </div>
+        <div class="did-status" id="papaDIDStatus"></div>
+      </div>
+      <div class="field-group">
+        <div class="field-label">ElevenLabs Voice-ID (Papa)</div>
+        <input class="field-input" id="papaVoiceId"
+               placeholder="z.B. 21m00Tcm4TlvDq8ikWAM" autocomplete="off" spellcheck="false">
+        <div style="font-size:0.78rem;color:#999;padding:3px 2px;font-weight:600">
+          Stimme unter elevenlabs.io klonen → Voice ID kopieren
+        </div>
+      </div>
+    </div>
+
+    <!-- MAMA -->
+    <div class="settings-section">
+      <h3>👩 Mama – Foto &amp; Stimme</h3>
+      <div class="field-group">
+        <div class="field-label">Vorschau-Foto (lokal)</div>
+        <div class="photo-upload-area" onclick="document.getElementById('mamaFileInput').click()">
+          <img class="photo-preview" id="mamaPreview">
+          <span class="photo-upload-icon" id="mamaIcon">📷</span>
+          <div>
+            <div class="photo-upload-label">Foto von Mama auswählen</div>
+            <div class="photo-upload-text">Nur für die Vorschau in der App</div>
+          </div>
+        </div>
+        <input type="file" id="mamaFileInput" accept="image/*" style="display:none"
+               onchange="handlePhotoUpload('mama',this)">
+      </div>
+      <div class="field-group">
+        <div class="field-label">D-ID Bild-URL (Mama)</div>
+        <input class="field-input" id="mamaDIDImageUrl"
+               placeholder="https://d-id-talks-prod.s3.amazonaws.com/..." autocomplete="off" spellcheck="false">
+        <div class="hint-box" style="margin-top:8px;font-size:0.8rem">
+          📋 Gleiche Schritte wie bei Papa – Bild-URL aus D-ID Studio kopieren
+        </div>
+        <div class="did-status" id="mamaDIDStatus"></div>
+      </div>
+      <div class="field-group">
+        <div class="field-label">ElevenLabs Voice-ID (Mama)</div>
+        <input class="field-input" id="mamaVoiceId"
+               placeholder="z.B. AZnzlk1XvdvUeBnXmlld" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+
+    <!-- API KEYS -->
+    <div class="settings-section">
+      <h3>🔑 API-Zugänge</h3>
+      <div class="hint-box">
+        <strong>Kurzanleitung (3 Schritte):</strong><br>
+        1. <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>
+           → „API Keys" → neuen Key erstellen<br>
+        2. <a href="https://elevenlabs.io" target="_blank">elevenlabs.io</a>
+           → Konto anlegen → „Voice Lab" → Stimme klonen →<br>
+           &nbsp;&nbsp; die Voice-ID oben eintragen<br>
+        3. <a href="https://studio.d-id.com" target="_blank">studio.d-id.com</a>
+           → Konto anlegen → „API" → Key kopieren<br><br>
+        <strong>Ohne D-ID / ElevenLabs</strong> funktioniert die App trotzdem –
+        dann spricht der Browser mit einer neutralen Stimme.
+      </div>
+      <div class="field-group">
+        <div class="field-label">Anthropic API Key (Pflicht)</div>
+        <input class="field-input" id="anthropicKey" type="password"
+               placeholder="sk-ant-api03-..." autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field-group">
+        <div class="field-label">ElevenLabs API Key (optional)</div>
+        <input class="field-input" id="elevenlabsKey" type="password"
+               placeholder="xi_..." autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+
+    <!-- PIN -->
+    <div class="settings-section">
+      <h3>🔐 PIN ändern</h3>
+      <div class="field-row">
+        <div class="field-group">
+          <div class="field-label">Neuer PIN (genau 4 Ziffern)</div>
+          <input class="field-input" id="newPin" type="password" maxlength="4"
+                 placeholder="• • • •" inputmode="numeric" style="max-width:150px;letter-spacing:0.4em;text-align:center">
+        </div>
+        <div class="field-group" style="justify-content:flex-end;flex-direction:row;align-items:flex-end">
+          <div style="font-size:0.82rem;color:#aaa;font-weight:700;padding-bottom:4px">
+            Standard: 1234
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPORT / IMPORT -->
+    <div class="settings-section">
+      <h3>📦 Einstellungen sichern</h3>
+      <div style="font-size:0.85rem;color:#888;font-weight:600;margin-bottom:4px">
+        Speichere deine Einstellungen als Datei – so musst du die API-Keys nicht nochmal eintippen wenn du die App auf einem neuen Gerät oder einer neuen URL öffnest.
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn-primary" onclick="exportSettings()"
+                style="flex:1;background:linear-gradient(135deg,#06D6A0,#0A7C5C);font-size:0.95rem;padding:14px">
+          ⬇️ Einstellungen exportieren
+        </button>
+        <button class="btn-primary" onclick="document.getElementById('importFile').click()"
+                style="flex:1;background:linear-gradient(135deg,#FF8C42,#E06000);font-size:0.95rem;padding:14px">
+          ⬆️ Einstellungen importieren
+        </button>
+        <input type="file" id="importFile" accept=".json" style="display:none"
+               onchange="importSettings(this)">
+      </div>
+    </div>
+
+    <!-- SPEICHERN -->
+    <button class="btn-primary" onclick="saveSettings()" style="font-size:1.1rem;padding:18px">
+      💾 Einstellungen speichern
+    </button>
+
+    <div style="height:48px"></div>
+  </div><!-- /settings-body -->
+</div><!-- /screen-settings -->
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  JAVASCRIPT                                                 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script>
+// ─────────────────────────────────────────────
+// DEFAULTS & STATE
+// ─────────────────────────────────────────────
+const DEFAULTS = {
+  pin:'1234',anthropicKey:'',elevenlabsKey:'',didKey:'',didEmail:'',
+  papa:{voiceId:'',didImageUrl:'',photoData:''},
+  mama:{voiceId:'',didImageUrl:'',photoData:''},
+  children:[{name:'Kind 1',age:5,emoji:'🦁'},{name:'Kind 2',age:9,emoji:'🐉'}]
+};
+
+let cfg = deepMerge({},DEFAULTS);
+let selChild = null;
+let selParent = null;
+let chatHistory = [];
+let pinBuf = '';
+let pinCb = null;
+let recording = false;
+let recog = null;
+let aiResponseText = '';
+
+function deepMerge(target,src){
+  Object.keys(src).forEach(k=>{
+    if(src[k]&&typeof src[k]==='object'&&!Array.isArray(src[k])){
+      target[k]=deepMerge(target[k]||{},src[k]);
+    } else { target[k]=src[k]; }
+  });
+  return target;
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+function init(){
+  try{
+    const s=localStorage.getItem('fmpApp2');
+    if(s) cfg=deepMerge(deepMerge({},DEFAULTS),JSON.parse(s));
+  }catch(e){}
+  spawnStars();
+  renderProfiles();
+  refreshParentPhotos();
+  showScreen('screen-profile');
+}
+
+function saveCfg(){ localStorage.setItem('fmpApp2',JSON.stringify(cfg)); }
+
+// ─────────────────────────────────────────────
+// STARS
+// ─────────────────────────────────────────────
+function spawnStars(){
+  const bg=document.getElementById('starsBg');
+  const pool=['⭐','✨','🌟','💫','⭐','✨','🌙','💛'];
+  for(let i=0;i<18;i++){
+    const d=document.createElement('div');
+    d.className='star';
+    d.textContent=pool[i%pool.length];
+    d.style.cssText=`left:${Math.random()*100}%;`+
+      `animation-duration:${9+Math.random()*14}s;`+
+      `animation-delay:${Math.random()*18}s;`+
+      `font-size:${0.7+Math.random()*0.9}rem`;
+    bg.appendChild(d);
+  }
+}
+
+// ─────────────────────────────────────────────
+// SCREEN MANAGEMENT
+// ─────────────────────────────────────────────
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const hasGear=['screen-profile','screen-parent','screen-chat'].includes(id);
+  document.getElementById('settingsGear').style.display=hasGear?'flex':'none';
+  const hasStars=!['screen-settings','screen-pin'].includes(id);
+  document.getElementById('starsBg').style.display=hasStars?'block':'none';
+}
+
+// ─────────────────────────────────────────────
+// PROFILES
+// ─────────────────────────────────────────────
+function renderProfiles(){
+  const g=document.getElementById('profileGrid');
+  g.innerHTML='';
+  cfg.children.forEach(c=>{
+    const el=document.createElement('div');
+    el.className='profile-card';
+    el.innerHTML=`<div class="profile-emoji">${c.emoji||'😊'}</div>
+      <div class="profile-name">${c.name}</div>
+      <div class="profile-age">${c.age} Jahre</div>`;
+    el.onclick=()=>pickChild(c);
+    g.appendChild(el);
+  });
+}
+
+function pickChild(c){
+  selChild=c;
+  chatHistory=[];
+  document.getElementById('parentSubtitle').textContent=`Tippe auf das Foto, ${c.name}!`;
+  refreshParentPhotos();
+  showScreen('screen-parent');
+}
+
+// ─────────────────────────────────────────────
+// PARENT PHOTOS
+// ─────────────────────────────────────────────
+function refreshParentPhotos(){
+  ['papa','mama'].forEach(p=>{
+    const el=document.getElementById(p+'PhotoDisplay');
+    if(cfg[p].photoData){
+      el.innerHTML=`<img src="${cfg[p].photoData}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" alt="">`;
+    }
+  });
+}
+
+function selectParent(p){
+  selParent=p;
+  chatHistory=[];
+  aiResponseText='';
+  const label=p==='papa'?'Papa':'Mama';
+  document.getElementById('chatWho').textContent=`Frag ${label}! 💬`;
+
+  // Avatar setup
+  const ph=document.getElementById('chatPlaceholder');
+  const img=document.getElementById('chatPhotoImg');
+  if(cfg[p].photoData){
+    img.src=cfg[p].photoData;img.style.display='block';
+    ph.style.display='none';
+  } else {
+    img.style.display='none';
+    ph.style.display='flex';
+    ph.textContent=p==='papa'?'👨':'👩';
+  }
+  setSpeaking(false);
+  setStatus('Drücke den Knopf und stell deine Frage! 🎙️');
+  document.getElementById('transcriptBubble').textContent='Was möchtest du wissen? ✨';
+  document.getElementById('fallbackBadge').style.display='none';
+  showScreen('screen-chat');
+}
+
+function goBackFromChat(){
+  if(recording){stopRec();}
+  window.speechSynthesis&&window.speechSynthesis.cancel();
+  setSpeaking(false);
+  showScreen('screen-parent');
+}
+
+// ─────────────────────────────────────────────
+// SPEAKING ANIMATION
+// ─────────────────────────────────────────────
+function setSpeaking(on){
+  document.getElementById('speakingRings').classList.toggle('is-speaking',on);
+  document.getElementById('chatAvatarWrap').classList.toggle('is-speaking-wrap',on);
+  document.getElementById('soundbars').classList.toggle('active',on);
+}
+
+function setStatus(t){document.getElementById('statusText').textContent=t;}
+
+// ─────────────────────────────────────────────
+// MIC / SPEECH RECOGNITION
+// ─────────────────────────────────────────────
+function handleMicClick(){
+  if(recording){stopRec();}else{startRec();}
+}
+
+function startRec(){
+  if(!cfg.anthropicKey){
+    showToast('Bitte erst Anthropic API-Key eintragen! ⚙️',true);return;
+  }
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){showToast('Spracherkennung nicht verfügbar in diesem Browser',true);return;}
+
+  recog=new SR();
+  recog.lang='de-DE';
+  recog.interimResults=true;
+  recog.maxAlternatives=1;
+  recog.continuous=true; // Kein Auto-Stopp!
+  recording=true;
+
+  const btn=document.getElementById('btnMic');
+  btn.classList.add('recording');btn.textContent='⏹️';
+  document.getElementById('micHint').textContent='Tippe zum Stoppen';
+  setStatus('Ich höre dir zu... 👂');
+  document.getElementById('transcriptBubble').textContent='...';
+
+  let finalText='';
+  recog.onresult=ev=>{
+    let interim='';
+    for(let i=ev.resultIndex;i<ev.results.length;i++){
+      if(ev.results[i].isFinal) finalText+=ev.results[i][0].transcript+' ';
+      else interim+=ev.results[i][0].transcript;
+    }
+    document.getElementById('transcriptBubble').textContent=(finalText+interim).trim()||'...';
+  };
+  recog.onerror=e=>{
+    if(e.error==='no-speech') return; // Stille ignorieren
+    stopRec();
+    showToast('Mikrofon-Fehler: '+e.error,true);
+    setStatus('Hmm, da hat was nicht geklappt 😅');
+  };
+  recog.onend=()=>{
+    // Nur stoppen wenn der Nutzer selbst gestoppt hat
+    if(!recording) return;
+    recog.start(); // Weiterlaufen lassen
+  };
+  recog.start();
+  window._recFinalText=()=>finalText;
+}
+
+function stopRec(){
+  const spoken=(window._recFinalText?window._recFinalText():'')
+    ||document.getElementById('transcriptBubble').textContent;
+  recording=false;
+  if(recog){recog.stop();recog=null;}
+  window._recFinalText=null;
+  const btn=document.getElementById('btnMic');
+  btn.classList.remove('recording');btn.textContent='🎙️';
+  document.getElementById('micHint').textContent='Tippe zum Sprechen';
+  if(spoken&&spoken!=='...'&&spoken.trim().length>1){
+    processQ(spoken.trim());
+  } else {
+    setStatus('Ich hab nichts gehört – nochmal versuchen! 😊');
+  }
+}
+
+// ─────────────────────────────────────────────
+// MAIN FLOW
+// ─────────────────────────────────────────────
+async function processQ(q){
+  const btn=document.getElementById('btnMic');
+  btn.disabled=true;
+  setSpeaking(false);
+  window.speechSynthesis&&window.speechSynthesis.cancel();
+  const hasEl=!!(cfg.elevenlabsKey&&cfg[selParent].voiceId);
+  try{
+    showLoading('Ich denke nach... 🤔');setLoadingStep(1);
+    const text=await callClaude(q);
+    aiResponseText=text;
+    document.getElementById('transcriptBubble').textContent=text;
+    if(hasEl){
+      setLoadingStep(2);showLoading('Stimme wird vorbereitet... 🎵');
+      const audioBlob=await callElevenLabs(text);
+      hideLoading();setStatus('Hier kommt die Antwort! 🔈');
+      document.getElementById('fallbackBadge').style.display='none';
+      setSpeaking(true);await playAudioBlob(audioBlob);setSpeaking(false);
+      setStatus('Noch eine Frage? 🎙️');
+    } else {
+      hideLoading();setStatus('Hier ist die Antwort! 🗣️');
+      document.getElementById('fallbackBadge').style.display='block';
+      setSpeaking(true);await browserTTS(text);setSpeaking(false);
+      setStatus('Noch eine Frage? 🎙️');
+    }
+  }catch(err){
+    hideLoading();setSpeaking(false);
+    setStatus('Hoppla, da war ein Fehler 😕');
+    showToast(err.message||'Unbekannter Fehler',true);
+    if(aiResponseText){setSpeaking(true);await browserTTS(aiResponseText);setSpeaking(false);}
+  }
+  btn.disabled=false;
+}
+
+// ─────────────────────────────────────────────
+// CLAUDE API
+// ─────────────────────────────────────────────
+async function callClaude(q){
+  const pName=selParent==='papa'?'Papa':'Mama';
+  const sys=`Du bist ${pName} und beantwortest liebevoll und geduldig Fragen von deinem Kind `+
+    `${selChild.name}, das ${selChild.age} Jahre alt ist.\n\n`+
+    `Antworte IMMER:\n`+
+    `• Kindgerecht für ein ${selChild.age}-jähriges Kind, mit sehr einfachen Wörtern\n`+
+    `• Auf Deutsch\n`+
+    `• Warm, geduldig und liebevoll – genau wie ${pName} es machen würde\n`+
+    `• Kurz: 2-3 Sätze, maximal 4. Niemals Aufzählungen – nur natürliche Sätze.\n`+
+    `• Mit einem kleinen Funken Freude und Wärme\n\n`+
+    `Bei diesen Themen antwortest du freundlich aber klar: `+
+    `"Das ist noch nichts für dich, mein Schatz. Das erkläre ich dir, wenn du etwas älter bist. `+
+    `Hast du noch eine andere Frage?"\n`+
+    `→ Sexualität, explizite Gewalt, Drogen, Alkohol, Horror, FSK 16 oder 18, gefährliche Aktivitäten\n\n`+
+    `Antworte NIEMALS auf Englisch. Nur auf Deutsch. Keine Emojis in der Antwort.`;
+
+  chatHistory.push({role:'user',content:q});
+  if(chatHistory.length>12) chatHistory=chatHistory.slice(-12);
+
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key':cfg.anthropicKey,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body:JSON.stringify({
+      model:'claude-sonnet-4-6',
+      max_tokens:350,
+      system:sys,
+      messages:chatHistory
+    })
+  });
+  if(!r.ok){
+    const e=await r.json().catch(()=>({}));
+    throw new Error('Claude: '+(e.error?.message||'Fehler '+r.status));
+  }
+  const d=await r.json();
+  const txt=d.content[0].text;
+  chatHistory.push({role:'assistant',content:txt});
+  return txt;
+}
+
+// ─────────────────────────────────────────────
+// ELEVENLABS
+// ─────────────────────────────────────────────
+async function callElevenLabs(text){
+  const vid=cfg[selParent].voiceId;
+  const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${vid}`,{
+    method:'POST',
+    headers:{'xi-api-key':cfg.elevenlabsKey,'Content-Type':'application/json'},
+    body:JSON.stringify({
+      text,model_id:'eleven_multilingual_v2',
+      voice_settings:{stability:0.5,similarity_boost:0.82,style:0.2}
+    })
+  });
+  if(!r.ok) throw new Error('ElevenLabs: Fehler '+r.status);
+  return r.blob();
+}
+
+// ─────────────────────────────────────────────
+// D-ID via NETLIFY PROXY
+// ─────────────────────────────────────────────
+function didHeaders(){
+  return {'x-did-key':cfg.didKey,'x-did-email':cfg.didEmail,'Content-Type':'application/json'};
+}
+
+async function createDIDTalk(text){
+  const r=await fetch('/.netlify/functions/did-proxy?path=talks',{
+    method:'POST',
+    headers:{'x-did-key':cfg.didKey,'Content-Type':'application/json'},
+    body:JSON.stringify({
+      source_url:cfg[selParent].didImageUrl,
+      text:text,
+      gender:selParent==='mama'?'female':'male'
+    })
+  });
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error('D-ID: '+(e.description||e.error||r.status));}
+  return (await r.json()).id;
+}
+
+async function pollDIDTalk(id){
+  for(let i=0;i<35;i++){
+    await sleep(2200);
+    const r=await fetch(`/.netlify/functions/did-proxy?path=talks/${id}`,{
+      headers:{'x-did-key':cfg.didKey,'x-did-email':cfg.didEmail}
+    });
+    const d=await r.json();
+    if(d.status==='done') return d.result_url;
+    if(d.status==='error') throw new Error('D-ID: '+(d.error?.description||'Unbekannt'));
+  }
+  throw new Error('D-ID: Zeitüberschreitung');
+}
+
+// ─────────────────────────────────────────────
+// VIDEO PLAYBACK
+// ─────────────────────────────────────────────
+function showVideoAnswer(url, audioBlob){
+  let vid=document.getElementById('didVideoOverlay');
+  if(!vid){
+    vid=document.createElement('video');
+    vid.id='didVideoOverlay';
+    vid.autoplay=true;vid.playsinline=true;
+    vid.style.cssText='position:absolute;inset:0;width:100%;height:100%;'+
+      'object-fit:cover;border-radius:50%;z-index:10';
+    document.getElementById('chatAvatarInner').appendChild(vid);
+  }
+  vid.muted=true; // Stumm! ElevenLabs spielt die Stimme
+  vid.src=url;
+  vid.style.display='block';
+  setSpeaking(true);
+  setStatus('Hier ist die Antwort! 💬');
+  document.getElementById('fallbackBadge').style.display='none';
+
+  // ElevenLabs Audio gleichzeitig abspielen
+  if(audioBlob){
+    const audioUrl=URL.createObjectURL(audioBlob);
+    const audio=new Audio(audioUrl);
+    vid.oncanplay=()=>{
+      vid.play().catch(()=>{});
+      audio.play().catch(()=>{});
+    };
+    audio.onended=()=>{
+      URL.revokeObjectURL(audioUrl);
+      vid.style.display='none';vid.src='';
+      setSpeaking(false);
+      setStatus('Noch eine Frage? 🎙️');
+    };
+  } else {
+    vid.play().catch(()=>{});
+    vid.onended=()=>{
+      vid.style.display='none';vid.src='';
+      setSpeaking(false);
+      setStatus('Noch eine Frage? 🎙️');
+    };
+  }
+}
+function playAudioBlob(blob){
+  return new Promise(res=>{
+    const url=URL.createObjectURL(blob);
+    const a=new Audio(url);
+    a.onended=()=>{URL.revokeObjectURL(url);res();};
+    a.onerror=()=>{URL.revokeObjectURL(url);res();};
+    a.play().catch(res);
+  });
+}
+
+function browserTTS(text){
+  return new Promise(res=>{
+    if(!('speechSynthesis' in window)){res();return;}
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='de-DE';u.rate=0.88;u.pitch=1.05;
+    u.onend=res;u.onerror=res;
+    window.speechSynthesis.speak(u);
+  });
+}
+
+// ─────────────────────────────────────────────
+// PHOTO UPLOAD (Settings)
+// ─────────────────────────────────────────────
+async function handlePhotoUpload(p,inp){
+  const file=inp.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    cfg[p].photoData=e.target.result;
+    const prev=document.getElementById(p+'Preview');
+    prev.src=e.target.result;prev.style.display='block';
+    document.getElementById(p+'Icon').style.display='none';
+  };
+  reader.readAsDataURL(file);
+  // D-ID upload
+  const stat=document.getElementById(p+'DIDStatus');
+  if(cfg.didKey&&cfg.didEmail){
+    stat.textContent='⏳ Wird zu D-ID hochgeladen…';
+    try{
+      const fd=new FormData();fd.append('image',file,file.name);
+      const r=await fetch('https://api.d-id.com/images',{
+        method:'POST',headers:{Authorization:didAuth()},body:fd});
+      if(r.ok){
+        const d=await r.json();
+        cfg[p].didImageUrl=d.url;
+        saveCfg();
+        stat.textContent='✅ Foto erfolgreich bei D-ID hochgeladen!';
+        stat.style.color='#0A7C5C';
+      } else {
+        const e=await r.json().catch(()=>({}));
+        stat.textContent='❌ D-ID Fehler: '+(e.description||r.status);
+        stat.style.color='#C0392B';
+      }
+    }catch(e){stat.textContent='❌ Netzwerkfehler: '+e.message;stat.style.color='#C0392B';}
+  } else {
+    stat.textContent='⚠️ Foto lokal gespeichert. D-ID-Key noch eintragen.';
+    stat.style.color='#E67E22';
+    saveCfg();
+  }
+}
+
+// ─────────────────────────────────────────────
+// SETTINGS
+// ─────────────────────────────────────────────
+function openSettings(){
+  // Pre-fill fields
+  cfg.children.forEach((c,i)=>{
+    document.getElementById(`child${i+1}Name`).value=c.name||'';
+    document.getElementById(`child${i+1}Age`).value=c.age||'';
+    document.getElementById(`child${i+1}Emoji`).value=c.emoji||'';
+  });
+  document.getElementById('papaVoiceId').value=cfg.papa.voiceId||'';
+  document.getElementById('mamaVoiceId').value=cfg.mama.voiceId||'';
+  document.getElementById('papaDIDImageUrl').value=cfg.papa.didImageUrl||'';
+  document.getElementById('mamaDIDImageUrl').value=cfg.mama.didImageUrl||'';
+  document.getElementById('anthropicKey').value=cfg.anthropicKey||'';
+  document.getElementById('elevenlabsKey').value=cfg.elevenlabsKey||'';
+  document.getElementById('newPin').value='';
+  // Photos
+  ['papa','mama'].forEach(p=>{
+    const prev=document.getElementById(p+'Preview');
+    const icon=document.getElementById(p+'Icon');
+    const stat=document.getElementById(p+'DIDStatus');
+    if(cfg[p].photoData){
+      prev.src=cfg[p].photoData;prev.style.display='block';icon.style.display='none';
+    } else {prev.style.display='none';icon.style.display='block';}
+    if(cfg[p].didImageUrl){
+      stat.textContent='✅ Foto bei D-ID vorhanden';stat.style.color='#0A7C5C';
+    } else {stat.textContent='';stat.style.color='';}
+  });
+  // Go to PIN first
+  pinBuf='';pinCb=()=>showScreen('screen-settings');
+  updatePinDots();
+  document.getElementById('pinError').textContent='';
+  showScreen('screen-pin');
+}
+
+function saveSettings(){
+  cfg.children=[0,1].map(i=>({
+    name:document.getElementById(`child${i+1}Name`).value.trim()||`Kind ${i+1}`,
+    age:parseInt(document.getElementById(`child${i+1}Age`).value)||5+i*4,
+    emoji:document.getElementById(`child${i+1}Emoji`).value.trim()||['🦁','🐉'][i]
+  }));
+  cfg.papa.voiceId=document.getElementById('papaVoiceId').value.trim();
+  cfg.mama.voiceId=document.getElementById('mamaVoiceId').value.trim();
+  const pdu=document.getElementById('papaDIDImageUrl').value.trim();
+  const mdu=document.getElementById('mamaDIDImageUrl').value.trim();
+  if(pdu) cfg.papa.didImageUrl=pdu;
+  if(mdu) cfg.mama.didImageUrl=mdu;
+  cfg.anthropicKey=document.getElementById('anthropicKey').value.trim();
+  cfg.elevenlabsKey=document.getElementById('elevenlabsKey').value.trim();
+  const np=document.getElementById('newPin').value;
+  if(/^\d{4}$/.test(np)) cfg.pin=np;
+  saveCfg();
+  renderProfiles();
+  refreshParentPhotos();
+  showToast('✅ Alles gespeichert!',false,true);
+  setTimeout(()=>showScreen('screen-profile'),1100);
+}
+
+// ─────────────────────────────────────────────
+// PIN
+// ─────────────────────────────────────────────
+function pinKey(d){
+  if(pinBuf.length>=4)return;
+  pinBuf+=d;updatePinDots();
+  if(pinBuf.length===4) setTimeout(checkPin,250);
+}
+function pinDelete(){pinBuf=pinBuf.slice(0,-1);updatePinDots();}
+function pinCancel(){pinBuf='';showScreen('screen-profile');}
+function updatePinDots(){
+  document.querySelectorAll('.pin-dot').forEach((d,i)=>d.classList.toggle('filled',i<pinBuf.length));
+}
+function checkPin(){
+  if(pinBuf===cfg.pin){
+    pinBuf='';updatePinDots();if(pinCb){pinCb();pinCb=null;}
+  } else {
+    document.getElementById('pinError').textContent='❌ Falscher PIN – noch einmal!';
+    pinBuf='';updatePinDots();
+    setTimeout(()=>document.getElementById('pinError').textContent='',2500);
+  }
+}
+
+// ─────────────────────────────────────────────
+// LOADING OVERLAY
+// ─────────────────────────────────────────────
+function showLoading(t){
+  document.getElementById('loadingText').textContent=t;
+  document.getElementById('loading-overlay').classList.add('active');
+}
+function hideLoading(){document.getElementById('loading-overlay').classList.remove('active');}
+function setLoadingStep(n){
+  document.querySelectorAll('.loading-step').forEach((s,i)=>
+    s.classList.toggle('active',i<n));
+}
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+let _tt;
+function showToast(msg,err=false,ok=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast show'+(err?' error':ok?' ok':'');
+  clearTimeout(_tt);
+  _tt=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ─────────────────────────────────────────────
+// UTILS
+// ─────────────────────────────────────────────
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ─────────────────────────────────────────────
+// EXPORT / IMPORT SETTINGS
+// ─────────────────────────────────────────────
+function exportSettings(){
+  saveSettings();
+  const data=JSON.stringify(cfg,null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='frag-mama-papa-settings.json';
+  a.click();URL.revokeObjectURL(url);
+  showToast('✅ Einstellungen exportiert!',false,true);
+}
+
+function importSettings(inp){
+  const file=inp.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const imported=JSON.parse(e.target.result);
+      cfg=deepMerge(deepMerge({},DEFAULTS),imported);
+      saveCfg();
+      // Reload settings fields
+      cfg.children.forEach((c,i)=>{
+        document.getElementById(`child${i+1}Name`).value=c.name||'';
+        document.getElementById(`child${i+1}Age`).value=c.age||'';
+        document.getElementById(`child${i+1}Emoji`).value=c.emoji||'';
+      });
+      document.getElementById('papaVoiceId').value=cfg.papa.voiceId||'';
+      document.getElementById('mamaVoiceId').value=cfg.mama.voiceId||'';
+      document.getElementById('papaDIDImageUrl').value=cfg.papa.didImageUrl||'';
+      document.getElementById('mamaDIDImageUrl').value=cfg.mama.didImageUrl||'';
+      document.getElementById('anthropicKey').value=cfg.anthropicKey||'';
+      document.getElementById('elevenlabsKey').value=cfg.elevenlabsKey||'';
+      document.getElementById('didKey').value=cfg.didKey||'';
+      document.getElementById('didEmail').value=cfg.didEmail||'';
+      // Photos
+      ['papa','mama'].forEach(p=>{
+        const prev=document.getElementById(p+'Preview');
+        const icon=document.getElementById(p+'Icon');
+        if(cfg[p].photoData){
+          prev.src=cfg[p].photoData;prev.style.display='block';
+          icon.style.display='none';
+        }
+      });
+      renderProfiles();refreshParentPhotos();
+      showToast('✅ Einstellungen importiert!',false,true);
+    }catch(e){
+      showToast('❌ Datei konnte nicht gelesen werden',true);
+    }
+  };
+  reader.readAsText(file);
+  inp.value='';
+}
+
+// ─────────────────────────────────────────────
+// GO!
+// ─────────────────────────────────────────────
+init();
+
+// PWA Service Worker
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
